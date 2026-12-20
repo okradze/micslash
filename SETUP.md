@@ -7,7 +7,7 @@ These instructions are for a coding agent, such as Claude Code or Codex, that in
 - Install only from this repository's [releases](https://github.com/okradze/micslash/releases) or from its source. Never use mirrors or other download links.
 - Verify the checksum before copying anything into Applications. Stop if it doesn't match.
 - Never remove the quarantine attribute, run `spctl`, or change Gatekeeper or other security settings. If macOS blocks the app, the user approves it in System Settings.
-- Don't change MicSlash settings, the shortcut, launch at login or mute on startup unless the user asks.
+- Don't change MicSlash settings, the shortcut or launch at login unless the user asks.
 - Quit a running MicSlash normally. Don't use `kill` or `pkill`: a forced quit skips the cleanup that unmutes microphones.
 - Ask the user before replacing an existing copy in `/Applications`.
 

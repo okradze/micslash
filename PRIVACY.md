@@ -8,4 +8,4 @@ MicSlash can mute only inputs that support native mute and that you have not exc
 
 ## Startup preferences
 
-Launch at login and mute on startup are both off by default. If you want MicSlash to start when you sign in and mute supported inputs, enable both options.
+Launch at login is off by default. MicSlash remembers whether you were muted when it quit and mutes your microphones again when it opens.

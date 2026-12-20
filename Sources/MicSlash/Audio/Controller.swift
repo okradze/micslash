@@ -7,7 +7,6 @@ final class MicrophoneController {
     private(set) var devices: [MicDevice] = []
     private(set) var state: MuteState = .unavailable
     private(set) var excluded: Set<String>
-    private(set) var included: Set<String>
 
     private var managed: [MicDevice] = []
     private var pendingMute = Set<String>()
@@ -18,10 +17,9 @@ final class MicrophoneController {
 
     var onChange: (() -> Void)?
 
-    init(backend: any AudioBackend, excluded: Set<String> = [], included: Set<String> = []) {
+    init(backend: any AudioBackend, excluded: Set<String> = []) {
         self.backend = backend
         self.excluded = excluded
-        self.included = included
     }
 
     func start(muteOnStartup: Bool) {
@@ -33,6 +31,9 @@ final class MicrophoneController {
         backend.observe { [weak self] in self?.refresh() }
         refresh()
     }
+
+    /// Whether inputs stay muted, including ones connected later.
+    var isMuting: Bool { muteNewDevices }
 
     func stop() {
         running = false
@@ -54,7 +55,7 @@ final class MicrophoneController {
     }
 
     func isManaged(_ input: MicDevice) -> Bool {
-        input.isVirtual ? included.contains(input.uid) : !excluded.contains(input.uid)
+        !excluded.contains(input.uid)
     }
 
     func setExcluded(_ uids: Set<String>) {
@@ -64,19 +65,8 @@ final class MicrophoneController {
         refresh(forceNotification: true)
     }
 
-    func setIncluded(_ uids: Set<String>) {
-        guard uids != included else { return }
-
-        included = uids
-        refresh(forceNotification: true)
-    }
-
     func setManaged(_ managed: Bool, for input: MicDevice) {
-        if input.isVirtual {
-            setIncluded(managed ? included.union([input.uid]) : included.subtracting([input.uid]))
-        } else {
-            setExcluded(managed ? excluded.subtracting([input.uid]) : excluded.union([input.uid]))
-        }
+        setExcluded(managed ? excluded.subtracting([input.uid]) : excluded.union([input.uid]))
     }
 
     var warning: String? {
@@ -155,8 +145,10 @@ final class MicrophoneController {
         }
 
         do {
-            // Teams shares computer audio through this loopback device.
-            devices = try backend.snapshot().filter { $0.uid != "MSLoopbackDriverDevice_UID" }
+            // Virtual inputs relay app audio or other devices, which muting physical inputs covers.
+            devices = try backend.snapshot().filter {
+                !$0.isVirtual && $0.uid != "MSLoopbackDriverDevice_UID"
+            }
         } catch {
             devices = []
             managed = []

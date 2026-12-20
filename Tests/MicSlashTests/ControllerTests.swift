@@ -28,6 +28,25 @@ enum ControllerTests {
         try check(controller.devices, audio.inputs)
     }
 
+    static func remembersMuteChoice() throws {
+        let audio = TestAudio([input(1, false)])
+        let controller = MicrophoneController(backend: audio)
+        controller.start(muteOnStartup: false)
+
+        try check(controller.isMuting, false)
+
+        controller.toggle()
+        controller.toggle()
+
+        try check(controller.isMuting, false)
+
+        controller.toggle()
+        controller.restore()
+
+        try check(audio.inputs, [input(1, false)])
+        try check(controller.isMuting, true)
+    }
+
     static func exclusion() throws {
         let audio = TestAudio([input(1, false), input(2, false, uid: "private")])
         let controller = MicrophoneController(backend: audio, excluded: ["private"])

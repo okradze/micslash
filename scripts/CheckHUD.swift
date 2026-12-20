@@ -78,7 +78,7 @@ enum CheckHUD {
 
                 if firstRow == nil { firstRow = ObjectIdentifier(row) }
                 precondition(firstRow == ObjectIdentifier(row))
-                precondition(row.title.hasSuffix(mute ? "Muted" : "Live"))
+                precondition(row.detail == (mute ? "Muted" : "Live") && row.toggle.state == .on)
             }
 
             if index.isMultiple(of: 100) {
@@ -117,8 +117,8 @@ enum CheckHUD {
 }
 
 extension NSView {
-    fileprivate func viewWithIdentifier(_ uid: String) -> NSButton? {
-        if let row = self as? NSButton, row.identifier?.rawValue == uid { return row }
+    fileprivate func viewWithIdentifier(_ uid: String) -> MicrophoneRow? {
+        if let row = self as? MicrophoneRow, row.identifier?.rawValue == uid { return row }
 
         for child in subviews {
             if let row = child.viewWithIdentifier(uid) { return row }

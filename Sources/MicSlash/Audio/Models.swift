@@ -5,7 +5,7 @@ struct MicDevice: Equatable, Sendable {
     let uid: String
     let name: String
     let muted: Bool?
-    /// A virtual or aggregate input that relays other audio.
+    /// A virtual or aggregate input that relays other audio instead of a microphone.
     var isVirtual = false
 }
 

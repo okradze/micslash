@@ -1,32 +1,34 @@
 import AppKit
 
 @MainActor
-final class MicrophoneList: NSScrollView {
-    private let inputs = NSStackView()
-    private var rows: [NSButton] = []
-    private var devices: [MicDevice] = []
+final class MicrophoneRow: SettingsRow {
+    let toggle = SettingsForm.toggle(true, target: nil, action: nil)
+
+    init() {
+        super.init(title: "", accessory: toggle)
+    }
+}
+
+@MainActor
+final class MicrophoneList: NSView {
+    private let group = SettingsGroup()
+    private var rows: [MicrophoneRow] = []
+    private var devices: [MicDevice]?
 
     var onSelection: ((MicDevice, Bool) -> Void)?
+    var onRebuild: (() -> Void)?
 
     init() {
         super.init(frame: .zero)
 
-        contentView = TopAlignedClipView()
-        hasVerticalScroller = true
-        drawsBackground = false
-        autohidesScrollers = true
-
-        inputs.orientation = .vertical
-        inputs.alignment = .leading
-        inputs.translatesAutoresizingMaskIntoConstraints = false
-        documentView = inputs
+        translatesAutoresizingMaskIntoConstraints = false
+        addSubview(group)
 
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 376),
-            heightAnchor.constraint(equalToConstant: 112),
-            inputs.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            inputs.topAnchor.constraint(equalTo: contentView.topAnchor),
-            inputs.widthAnchor.constraint(equalTo: contentView.widthAnchor),
+            group.leadingAnchor.constraint(equalTo: leadingAnchor),
+            group.trailingAnchor.constraint(equalTo: trailingAnchor),
+            group.topAnchor.constraint(equalTo: topAnchor),
+            group.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
     }
 
@@ -36,58 +38,49 @@ final class MicrophoneList: NSScrollView {
     }
 
     func update(_ controller: MicrophoneController) {
-        devices = controller.devices
+        let current = controller.devices
 
-        if rows.count != devices.count || inputs.arrangedSubviews.isEmpty {
-            rebuildRows()
+        if devices?.map(\.uid) != current.map(\.uid) {
+            devices = current
+            rebuildRows(for: current)
         }
 
-        for (button, device) in zip(rows, devices) {
+        devices = current
+
+        for (row, device) in zip(rows, current) {
             let managed = controller.isManaged(device)
-            let label = device.muted.map { $0 ? "Muted" : "Live" } ?? "Unsupported"
-            let detail = managed ? label : device.isVirtual ? "Virtual, not managed" : "Excluded"
-            let title = "\(device.name)  ·  \(detail)"
+            let status = device.muted.map { $0 ? "Muted" : "Live" } ?? "Can’t be muted"
 
-            button.identifier = .init(device.uid)
-            button.state = managed ? .on : .off
-
-            if button.title != title {
-                button.title = title
-                button.toolTip = title
-            }
+            row.identifier = .init(device.uid)
+            row.titleLabel.stringValue = device.name
+            row.titleLabel.toolTip = device.name
+            row.detail = managed ? status : "Not muted by MicSlash"
+            row.toggle.state = managed ? .on : .off
         }
     }
 
-    private func rebuildRows() {
-        for view in inputs.arrangedSubviews {
-            inputs.removeArrangedSubview(view)
-            view.removeFromSuperview()
+    private func rebuildRows(for devices: [MicDevice]) {
+        rows = devices.map { _ in
+            let row = MicrophoneRow()
+            row.toggle.target = self
+            row.toggle.action = #selector(selectionChanged)
+            return row
         }
 
-        rows.removeAll()
-
-        if devices.isEmpty {
-            inputs.addArrangedSubview(NSTextField(labelWithString: "No microphone detected"))
-            return
+        if rows.isEmpty {
+            group.setRows([SettingsRow(title: "No microphone detected", accessory: NSView())])
+        } else {
+            group.setRows(rows)
         }
 
-        for _ in devices {
-            let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(selectionChanged))
-            button.lineBreakMode = .byTruncatingMiddle
-            button.widthAnchor.constraint(lessThanOrEqualToConstant: 349).isActive = true
-
-            inputs.addArrangedSubview(button)
-            rows.append(button)
-        }
+        onRebuild?()
     }
 
-    @objc private func selectionChanged(_ sender: NSButton) {
-        guard let device = devices.first(where: { $0.uid == sender.identifier?.rawValue }) else { return }
+    @objc private func selectionChanged(_ sender: NSSwitch) {
+        guard let row = rows.first(where: { $0.toggle === sender }),
+            let device = devices?.first(where: { $0.uid == row.identifier?.rawValue })
+        else { return }
 
         onSelection?(device, sender.state == .on)
     }
-}
-
-private final class TopAlignedClipView: NSClipView {
-    override var isFlipped: Bool { true }
 }

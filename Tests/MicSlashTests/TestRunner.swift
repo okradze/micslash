@@ -30,9 +30,9 @@ struct ControllerCheck: Sendable, CustomStringConvertible {
         var tests: [ControllerCheck] = [
             .init("Command Shift M default", HotkeyTests.standard),
             .init("Carbon dispatch and rebind", HotkeyTests.dispatch),
-            .init("Teams loopback is skipped by default", ControllerTests.macBookWithTeams),
+            .init("Teams loopback is hidden", ControllerTests.macBookWithTeams),
             .init("Teams connection is not managed", ControllerTests.teamsReconnect),
-            .init("included loopback remains visible", ControllerTests.ignoredLoopback),
+            .init("virtual inputs are hidden", ControllerTests.virtualInputsHidden),
             .init("identify unverified device", ControllerTests.unverifiedDevice),
             .init("startup and toggle", ControllerTests.startup),
             .init("exclusion by UID", ControllerTests.exclusion),
@@ -56,6 +56,7 @@ struct ControllerCheck: Sendable, CustomStringConvertible {
             .init("restore mutes on quit", ControllerTests.restoreOnQuit),
             .init("restore skips outside changes", ControllerTests.restoreSkipsOutsideChanges),
             .init("restore delayed mute", ControllerTests.restoreDelayedMute),
+            .init("mute choice is remembered", ControllerTests.remembersMuteChoice),
         ]
         if ProcessInfo.processInfo.environment["MICSLASH_STRESS"] == "1" {
             tests.append(.init("100k toggles", ControllerTests.toggleStress))

@@ -31,7 +31,7 @@ A failed check reports the source line, expected value and actual value. The sta
 | Lifecycle | Duplicate starts register one listener. Stopping prevents further writes, including during a change callback. Restarting observes devices again. |
 | Lifetime | A retained callback allows the controller and backend to deallocate. Invoking it after release has no effect. |
 
-Regression cases cover a muted built-in mic with a live Teams loopback, a saved Teams selection, opting into another virtual microphone, and failures to verify another input.
+Regression cases cover a muted built-in mic with a live Teams loopback, a saved Teams selection, hidden virtual microphones, and failures to verify another input.
 
 ## Native panel and Settings
 

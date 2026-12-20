@@ -13,9 +13,7 @@ final class CoreAudioBackend: AudioBackend {
     }
 
     func snapshot() throws -> [MicDevice] {
-        let defaultInput = Property(system, kAudioHardwarePropertyDefaultInputDevice).word
-
-        return try inputs().map { input in
+        try inputs().map { input in
             let id = input.id
             let transport = Property(id, kAudioDevicePropertyTransportType).word
 
@@ -24,9 +22,8 @@ final class CoreAudioBackend: AudioBackend {
                 uid: uid(id),
                 name: Property(id, kAudioObjectPropertyName).string ?? "Input \(id)",
                 muted: input.isMuted,
-                isVirtual: id != defaultInput
-                    && (transport == kAudioDeviceTransportTypeVirtual
-                        || transport == kAudioDeviceTransportTypeAggregate)
+                isVirtual: transport == kAudioDeviceTransportTypeVirtual
+                    || transport == kAudioDeviceTransportTypeAggregate
             )
         }
     }

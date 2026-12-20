@@ -10,7 +10,7 @@ extension ControllerTests {
     static func macBookWithTeams() throws {
         let audio = TestAudio([input(1, false), teams])
         audio.ignored = [2]
-        let controller = MicrophoneController(backend: audio, included: [teams.uid])
+        let controller = MicrophoneController(backend: audio)
         controller.start(muteOnStartup: false)
 
         try check(controller.devices, [input(1, false)])
@@ -41,33 +41,23 @@ extension ControllerTests {
         try check(audio.writes, [Write(3, true)])
     }
 
-    static func ignoredLoopback() throws {
+    static func virtualInputsHidden() throws {
         let virtual = MicDevice(id: 2, uid: "virtual", name: "Virtual Mic", muted: false, isVirtual: true)
         let audio = TestAudio([input(1, false), virtual])
-        audio.ignored = [2]
         let controller = MicrophoneController(backend: audio)
         controller.start(muteOnStartup: false)
-        controller.setManaged(true, for: virtual)
 
-        try check(controller.included, [virtual.uid])
+        try check(controller.devices, [input(1, false)])
 
         controller.toggle()
 
-        try check(controller.state, .partial)
-        try check(controller.warning, "Still live: Virtual Mic")
-        try check(controller.willUnmute, true)
+        try check(controller.state, .muted)
+        try check(controller.warning, nil)
+        try check(audio.writes, [Write(1, true)])
 
         audio.publish([input(1, true), virtual, input(3, false)])
 
         try check(audio.writes.last, Write(3, true))
-
-        controller.toggle()
-
-        try check(controller.state, .live)
-
-        controller.setManaged(false, for: virtual)
-        controller.toggle()
-
-        try check(controller.state, .muted)
+        try check(controller.devices, [input(1, true), input(3, true)])
     }
 }

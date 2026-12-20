@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let preferences = Preferences()
     private let hotkey = Hotkey()
     private lazy var microphone = MicrophoneController(
-        backend: CoreAudioBackend(), excluded: preferences.excluded, included: preferences.includedVirtual)
+        backend: CoreAudioBackend(), excluded: preferences.excluded)
 
     private var settingsWindow: SettingsWindow?
     private var hud: HUD?
@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let registered = hotkey.bind(preferences.shortcut)
 
         microphone.onChange = { [weak self] in self?.refreshUI() }
-        microphone.start(muteOnStartup: preferences.muteOnStartup)
+        microphone.start(muteOnStartup: preferences.wasMuted)
         refreshUI()
 
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -49,6 +49,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         hotkey.stop()
+
+        // Saved before restore, which unmutes but shouldn't change what the next launch does.
+        preferences.wasMuted = microphone.isMuting
         microphone.restore()
         microphone.stop()
         hud?.hide()
@@ -74,15 +77,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow?.handleShortcut(source) == true { return }
 
         microphone.toggle(retryMute: retryMute)
+        preferences.wasMuted = microphone.isMuting
 
         if preferences.showHUD {
             if hud == nil { hud = HUD() }
             hud?.show(microphone.state, warning: microphone.warning)
         }
 
-        if preferences.sound {
-            let sound = microphone.state == .muted ? "Pop" : "Tink"
-            NSSound(named: sound)?.play()
+        if preferences.sound, let sound = NSSound(named: microphone.isMuting ? "Pop" : "Tink") {
+            // A named sound is shared, and play() does nothing while it's still playing.
+            sound.stop()
+            sound.play()
         }
     }
 

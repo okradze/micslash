@@ -15,7 +15,7 @@ MicSlash runs as a menu bar accessory. The application delegate owns the hotkey 
 | Partial | Inputs disagree or a device lacks a readable, writable mute control. |
 | Unavailable | No managed inputs or discovery failed. |
 
-The controller filters the Teams computer audio driver by UID (`MSLoopbackDriverDevice_UID`) before computing mute status. Other virtual and aggregate devices are opt-in unless selected as the default input.
+The controller lists and manages only physical inputs. It drops virtual and aggregate devices, identified by Core Audio transport type, and the Teams computer audio driver by UID (`MSLoopbackDriverDevice_UID`) before computing mute status. Those devices relay app audio or other inputs, so muting the physical microphones silences them too.
 
 A toggle first mutes live controllable inputs. If all controllable inputs are muted, the next toggle unmutes them. Unsupported devices keep the warning visible. While muted, a newly detected input gets a mute request. The hardware may start transmitting before that notification arrives.
 

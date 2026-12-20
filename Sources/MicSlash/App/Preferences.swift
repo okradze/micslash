@@ -28,18 +28,13 @@ final class Preferences {
         set { store.set(newValue, forKey: "sound") }
     }
 
-    var muteOnStartup: Bool {
-        get { store.bool(forKey: "muteOnStartup") }
-        set { store.set(newValue, forKey: "muteOnStartup") }
+    var wasMuted: Bool {
+        get { store.bool(forKey: "wasMuted") }
+        set { store.set(newValue, forKey: "wasMuted") }
     }
 
     var excluded: Set<String> {
         get { Set(store.stringArray(forKey: "excluded") ?? []) }
         set { store.set(newValue.sorted(), forKey: "excluded") }
-    }
-
-    var includedVirtual: Set<String> {
-        get { Set(store.stringArray(forKey: "includedVirtual") ?? []) }
-        set { store.set(newValue.sorted(), forKey: "includedVirtual") }
     }
 }

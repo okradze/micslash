@@ -6,7 +6,7 @@ final class ShortcutControls: NSObject {
     private let hotkey: Hotkey
 
     private let shortcut = NSButton()
-    private let hint = NSTextField(wrappingLabelWithString: "")
+    private let hintLabel = NSTextField(labelWithString: "")
 
     private(set) var recording = false
     private var testing = false
@@ -20,27 +20,63 @@ final class ShortcutControls: NSObject {
         self.hotkey = hotkey
     }
 
-    func add(to stack: NSStackView) {
+    /// A shortcut row with a one-line hint below, so changing hints never resizes it.
+    func makeRow() -> NSView {
+        hintLabel.font = .systemFont(ofSize: 11)
+        hintLabel.textColor = .secondaryLabelColor
+        hintLabel.lineBreakMode = .byTruncatingTail
+        hintLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        hintLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        let row = SettingsRow(title: "Keyboard shortcut", accessory: makeAccessory())
+        let container = NSView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(row)
+        container.addSubview(hintLabel)
+
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            row.topAnchor.constraint(equalTo: container.topAnchor, constant: 2),
+            hintLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 12),
+            hintLabel.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -12),
+            hintLabel.topAnchor.constraint(equalTo: row.bottomAnchor, constant: -6),
+            hintLabel.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10),
+        ])
+
+        return container
+    }
+
+    private func makeAccessory() -> NSView {
         shortcut.bezelStyle = .rounded
         shortcut.target = self
         shortcut.action = #selector(record)
-        shortcut.widthAnchor.constraint(greaterThanOrEqualToConstant: 88).isActive = true
+        shortcut.widthAnchor.constraint(greaterThanOrEqualToConstant: 84).isActive = true
 
-        let resetButton = NSButton(title: "Reset", target: self, action: #selector(resetShortcut))
-        let heading = NSTextField(labelWithString: "Mute shortcut")
-        heading.font = .boldSystemFont(ofSize: 13)
+        let resetButton = NSButton(
+            image: NSImage(systemSymbolName: "arrow.counterclockwise", accessibilityDescription: "Reset")
+                ?? NSImage(),
+            target: self, action: #selector(resetShortcut))
+        resetButton.bezelStyle = .inline
+        resetButton.isBordered = false
+        resetButton.toolTip = "Reset to \(Shortcut.standard.title)"
 
         testButton.title = "Test"
         testButton.bezelStyle = .rounded
         testButton.target = self
         testButton.action = #selector(testShortcut)
 
-        stack.addArrangedSubview(NSStackView(views: [heading, shortcut, resetButton, testButton]))
+        let stack = NSStackView(views: [shortcut, resetButton, testButton])
+        stack.spacing = 6
+        return stack
+    }
 
-        hint.font = .systemFont(ofSize: 12)
-        hint.textColor = .secondaryLabelColor
-        hint.widthAnchor.constraint(equalToConstant: 370).isActive = true
-        stack.addArrangedSubview(hint)
+    private var hint: String {
+        get { hintLabel.stringValue }
+        set {
+            hintLabel.stringValue = newValue
+            hintLabel.toolTip = newValue
+        }
     }
 
     @objc private func testShortcut() {
@@ -54,7 +90,7 @@ final class ShortcutControls: NSObject {
         received = 0
 
         testButton.title = "Done"
-        hint.stringValue = "Test mode. Press \(hotkey.active?.spokenTitle ?? ""). Audio stays unchanged."
+        hint = "Test mode. Press \(hotkey.active?.spokenTitle ?? ""). Audio stays unchanged."
     }
 
     func handleShortcut(_ source: Hotkey.Source) -> Bool {
@@ -66,7 +102,7 @@ final class ShortcutControls: NSObject {
         guard testing else { return false }
 
         received += 1
-        hint.stringValue = "\(source.rawValue) shortcut received (\(received)). Audio unchanged."
+        hint = "\(source.rawValue) shortcut received (\(received)). Audio unchanged."
         return true
     }
 
@@ -80,7 +116,7 @@ final class ShortcutControls: NSObject {
 
         recording = true
         shortcut.title = "Press keys…"
-        hint.stringValue = "Use Control or Command with a letter or number. Esc cancels."
+        hint = "Use Control or Command with a letter or number. Esc cancels."
     }
 
     func capture(_ event: NSEvent) {
@@ -100,7 +136,7 @@ final class ShortcutControls: NSObject {
         if success { preferences.shortcut = value }
         reset()
 
-        if !success { hint.stringValue = "Shortcut unavailable. Choose a different combination." }
+        if !success { hint = "Shortcut unavailable. Choose a different combination." }
 
         onChange?()
     }
@@ -113,7 +149,7 @@ final class ShortcutControls: NSObject {
         testButton.isEnabled = hotkey.active != nil
 
         shortcut.title = hotkey.active?.title ?? "Set shortcut"
-        hint.stringValue =
+        hint =
             hotkey.active == nil
             ? "Shortcut unavailable. Choose a different combination."
             : "\(hotkey.active?.spokenTitle ?? ""). Click the shortcut to change it."

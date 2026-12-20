@@ -67,14 +67,14 @@ Open **Settings** from the menu bar or reopen MicSlash from Spotlight.
 
 - Choose which microphones to control and check their current status.
 - Set a global keyboard shortcut and test it without changing the microphone state.
-- Show a one-second status indicator, play a sound, or use both.
-- Enable **Launch at login** and **Mute on startup** to mute supported microphones when you sign in.
+- Under **Feedback**, turn on **Show on screen** or **Play sound** to see or hear each mute change.
+- Enable **Launch at login**. MicSlash remembers whether you were muted and mutes again when it opens.
 
 ## Device support and privacy
 
 MicSlash uses Core Audio to mute supported inputs. If a microphone has no mute switch, MicSlash can lower its input gain to zero and restore the saved level when you unmute. It reads the device state after each change to verify the result.
 
-MicSlash skips Microsoft Teams Audio, the virtual device used to share computer sound. Other virtual and aggregate inputs are optional unless they’re the default input.
+MicSlash shows and mutes physical microphones only, such as your Mac’s built-in mic, a USB or Bluetooth headset, or an audio interface. Virtual inputs like Microsoft Teams Audio, Zoom’s audio device or BlackHole are hidden. They carry app sound or audio from another microphone, so muting your physical microphones silences them too.
 
 MicSlash runs locally. It never records or uploads audio. Read the [privacy notes](PRIVACY.md) for details.
 

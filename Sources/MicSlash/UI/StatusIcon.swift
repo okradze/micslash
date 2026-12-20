@@ -58,7 +58,7 @@ private struct IconArtist {
 
         let color: NSColor = state == .live || state == .unavailable ? .black : .labelColor
         let offset = state == .partial ? -2 * unit : 0
-        let scale = rect.width / 72
+        let scale = rect.width / 72 * 0.95
 
         context.saveGState()
         context.translateBy(x: rect.midX + offset, y: rect.midY)
