@@ -11,8 +11,8 @@ sed -e "s|@REPOSITORY@|$repo|g" -e "s/@VERSION@/$version/g" -e "s/@DMG_SHA256@/$
     packaging/micslash.rb.in | sed '$d' > dist/micslash.rb
 
 if [[ $notarized != --notarized ]]; then
-    caveat="MicSlash isn't notarized yet. If macOS blocks it, open System Settings > Privacy & Security"
-    printf '\n  caveats "%s and click Open Anyway."\n' "$caveat" >> dist/micslash.rb
+    caveat="If macOS blocks MicSlash, click Open Anyway in System Settings > Privacy & Security."
+    printf '\n  caveats "%s"\n' "$caveat" >> dist/micslash.rb
 fi
 
 echo end >> dist/micslash.rb
