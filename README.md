@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Mute every microphone on your Mac with one shortcut.</b><br>
-  A tiny native menu bar app. No recording, no network, no tracking.
+  A lightweight, native menu bar app. No recording, no network, no tracking.
 </p>
 
 <p align="center">
@@ -19,8 +19,9 @@
 
 - **One shortcut, every app.** Mute your built-in mic, USB or Bluetooth headset and audio interface together, in Zoom, Teams, Meet or anything else.
 - **Verified mute.** MicSlash reads each microphone back after muting. If one is still live, the menu bar icon turns orange and tells you which.
-- **Never stuck on mute.** Quitting unmutes your microphones, and reopening mutes them again if you were muted.
-- **Native and private.** Built with Swift, AppKit and Core Audio. It never records audio or connects to the internet.
+- **Visual and sound feedback.** A microphone icon briefly appears on screen when you mute or unmute, with an optional sound.
+- **Lightweight and native.** About 1 MB, built with Swift, AppKit and Core Audio. No Electron, no dependencies, no background polling.
+- **Private.** It never records audio or connects to the internet.
 
 ---
 
