@@ -2,6 +2,7 @@
 
 ## 0.1.3 (local preview)
 
+- Unmute the microphones MicSlash muted when it quits.
 - Use **Command + Shift + M** (⇧⌘M) on first launch and after Reset. Keep saved shortcuts.
 - Handle shortcut presses in Settings and the open status menu. Renew the global shortcut after wake.
 - Test shortcuts without changing microphone state.

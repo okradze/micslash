@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         hotkey.stop()
+        microphone.restore()
         microphone.stop()
         hud?.hide()
     }

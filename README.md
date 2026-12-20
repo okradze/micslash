@@ -39,7 +39,7 @@ Click the microphone in the menu bar and choose **Mute Microphone**. Choose it a
 | Orange warning | A microphone may still be live. Open the menu to see which input needs attention. |
 | Faded microphone | No managed input is available, or MicSlash couldn’t read the device list. |
 
-**Excluded microphones can still transmit audio.** If you connect a new microphone during a call, check its status before speaking. Quitting MicSlash leaves microphones in their current state.
+**Excluded microphones can still transmit audio.** If you connect a new microphone during a call, check its status before speaking. Quitting MicSlash unmutes the microphones it muted. Microphones muted by other apps stay muted. After a crash or Force Quit, open MicSlash and unmute from the menu.
 
 ## Settings
 

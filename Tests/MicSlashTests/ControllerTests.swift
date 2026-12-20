@@ -243,4 +243,44 @@ enum ControllerTests {
         try check(audio.writes, [Write(2, true)])
         try check(controller.state, .muted)
     }
+
+    static func restoreOnQuit() throws {
+        let audio = TestAudio([input(1, false), input(2, true)])
+        let controller = MicrophoneController(backend: audio)
+        controller.start(muteOnStartup: false)
+        controller.toggle()
+
+        try check(controller.state, .muted)
+
+        controller.restore()
+
+        try check(audio.writes, [Write(1, true), Write(1, false)])
+        try check(audio.inputs, [input(1, false), input(2, true)])
+    }
+
+    static func restoreSkipsOutsideChanges() throws {
+        let audio = TestAudio([input(1, false)])
+        let controller = MicrophoneController(backend: audio)
+        controller.start(muteOnStartup: false)
+        controller.toggle()
+        audio.publish([input(1, false)])
+        audio.publish([input(1, true)])
+        controller.restore()
+
+        try check(audio.writes, [Write(1, true)])
+        try check(audio.inputs, [input(1, true)])
+    }
+
+    static func restoreDelayedMute() throws {
+        let audio = TestAudio([input(1, false)])
+        audio.ignored = [1]
+        let controller = MicrophoneController(backend: audio)
+        controller.start(muteOnStartup: true)
+        audio.publish([input(1, true)])
+        audio.ignored = []
+        controller.restore()
+
+        try check(audio.writes, [Write(1, true), Write(1, false)])
+        try check(audio.inputs, [input(1, false)])
+    }
 }

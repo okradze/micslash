@@ -53,6 +53,9 @@ struct ControllerCheck: Sendable, CustomStringConvertible {
             .init("stop during change callback", ControllerTests.stopDuringChange),
             .init("stop during toggle refresh", ControllerTests.stopDuringToggle),
             .init("observer lifetime", ControllerTests.lifetime),
+            .init("restore mutes on quit", ControllerTests.restoreOnQuit),
+            .init("restore skips outside changes", ControllerTests.restoreSkipsOutsideChanges),
+            .init("restore delayed mute", ControllerTests.restoreDelayedMute),
         ]
         if ProcessInfo.processInfo.environment["MICSLASH_STRESS"] == "1" {
             tests.append(.init("100k toggles", ControllerTests.toggleStress))

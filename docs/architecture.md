@@ -19,7 +19,7 @@ The controller filters the Teams computer audio driver by UID (`MSLoopbackDriver
 
 A toggle first mutes live controllable inputs. If all controllable inputs are muted, the next toggle unmutes them. Unsupported devices keep the warning visible. While muted, a newly detected input gets a mute request. The hardware may start transmitting before that notification arrives.
 
-Excluding a device or quitting leaves its current mute state in place. Unmute before quitting if you want the microphone available to other apps.
+Quitting unmutes the inputs MicSlash muted, including gain fallbacks, and leaves inputs muted elsewhere untouched. An input unmuted outside MicSlash is no longer restored. Excluding a device leaves its current mute state in place. A crash or Force Quit skips the restore.
 
 ## Interface
 

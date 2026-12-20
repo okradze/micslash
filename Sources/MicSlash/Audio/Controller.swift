@@ -11,6 +11,7 @@ final class MicrophoneController {
 
     private var managed: [MicDevice] = []
     private var pendingMute = Set<String>()
+    private var mutedByApp = Set<String>()
     private var muteNewDevices = false
     private var observed = [String: UInt32]()
     private var running = false
@@ -38,6 +39,18 @@ final class MicrophoneController {
         backend.stop()
         pendingMute.removeAll()
         observed.removeAll()
+    }
+
+    /// Unmutes the inputs this controller muted, so quitting never leaves them silenced.
+    func restore() {
+        guard running, readBack() else { return }
+
+        for input in devices where mutedByApp.contains(input.uid) && input.muted == true {
+            try? backend.setMuted(false, id: input.id)
+        }
+
+        mutedByApp.removeAll()
+        readBack(forceNotification: true)
     }
 
     func isManaged(_ input: MicDevice) -> Bool {
@@ -124,7 +137,11 @@ final class MicrophoneController {
     private func apply(_ muted: Bool, to inputs: [MicDevice]) {
         for input in inputs where input.muted != nil && input.muted != muted {
             if muted { pendingMute.insert(input.uid) }
-            try? backend.setMuted(muted, id: input.id)
+
+            do {
+                try backend.setMuted(muted, id: input.id)
+                if muted { mutedByApp.insert(input.uid) } else { mutedByApp.remove(input.uid) }
+            } catch {}
         }
     }
 
@@ -153,6 +170,10 @@ final class MicrophoneController {
         if !pendingMute.isEmpty {
             pendingMute.formIntersection(managed.compactMap { $0.muted == false ? $0.uid : nil })
         }
+
+        // An input unmuted elsewhere is no longer ours to restore. Pending writes may still land.
+        mutedByApp.subtract(
+            devices.compactMap { $0.muted == false && !pendingMute.contains($0.uid) ? $0.uid : nil })
 
         if managed.isEmpty {
             state = .unavailable
