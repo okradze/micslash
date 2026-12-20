@@ -7,12 +7,25 @@ notarized=${2:-}
 version=$(plutil -extract CFBundleShortVersionString raw dist/MicSlash.app/Contents/Info.plist)
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
 hash=$(shasum -a 256 dist/MicSlash.dmg | cut -d ' ' -f1)
-sed -e "s|@REPOSITORY@|$repo|g" -e "s/@VERSION@/$version/g" -e "s/@DMG_SHA256@/$hash/g" \
-    packaging/micslash.rb.in | sed '$d' > dist/micslash.rb
+postflight=$(mktemp)
+trap 'rm -f "$postflight"' EXIT
 
 if [[ $notarized != --notarized ]]; then
-    caveat="If macOS blocks MicSlash, click Open Anyway in System Settings > Privacy & Security."
-    printf '\n  caveats "%s"\n' "$caveat" >> dist/micslash.rb
+    cat > "$postflight" <<'CASK'
+
+  # Unnotarized builds need their quarantine flag cleared, or Gatekeeper refuses them.
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/MicSlash.app"]
+  end
+CASK
+fi
+
+sed -e "s|@REPOSITORY@|$repo|g" -e "s/@VERSION@/$version/g" -e "s/@DMG_SHA256@/$hash/g" \
+    -e "/@POSTFLIGHT@/{r $postflight" -e "d;}" packaging/micslash.rb.in | sed '$d' > dist/micslash.rb
+
+if [[ $notarized != --notarized ]]; then
+    printf '\n  caveats "%s"\n' "MicSlash isn't notarized. This cask clears its quarantine flag so macOS opens it." \
+        >> dist/micslash.rb
 fi
 
 echo end >> dist/micslash.rb

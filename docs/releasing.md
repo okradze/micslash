@@ -50,7 +50,7 @@ generates checksums for the final files.
 
 Users install with `brew install --cask okradze/tap/micslash` from [okradze/homebrew-tap](https://github.com/okradze/homebrew-tap).
 
-Each release draft includes a generated `micslash.rb`. It adds a Gatekeeper caveat unless the release is notarized. When you publish the release, the Update Homebrew tap workflow copies that file to `Casks/micslash.rb` in the tap.
+Each release draft includes a generated `micslash.rb`. Unless the release is notarized, the cask clears the app's quarantine flag in `postflight_steps` and explains why in a caveat. [`install.sh`](../install.sh) does the same for `curl` installs by verifying `SHA256SUMS` and the code signature. Drop both once releases are notarized. When you publish the release, the Update Homebrew tap workflow copies that file to `Casks/micslash.rb` in the tap.
 
 The workflow needs a `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with Contents read and write access to `okradze/homebrew-tap` only. Without it, the workflow skips the update with a warning, and you copy the file by hand.
 

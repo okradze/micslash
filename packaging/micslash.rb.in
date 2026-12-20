@@ -10,6 +10,7 @@ cask "micslash" do
   depends_on macos: :ventura
 
   app "MicSlash.app"
+@POSTFLIGHT@
 
   uninstall quit: "com.okradze.micslash"
 

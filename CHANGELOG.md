@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Install with `curl -fsSL https://raw.githubusercontent.com/okradze/micslash/main/install.sh | sh`. The script checks the checksum and signature.
+- The Homebrew cask clears the quarantine flag so unnotarized builds open without a Gatekeeper prompt.
+
 ## 0.1.4
 
 - Show and mute physical microphones only. Hide virtual and aggregate inputs.

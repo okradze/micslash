@@ -33,9 +33,15 @@
 brew install --cask okradze/tap/micslash
 ```
 
-**Manual:** download `MicSlash.dmg` from [Releases](https://github.com/okradze/micslash/releases/latest), open it and drag MicSlash to Applications.
+**Install script:**
 
-If macOS blocks the first launch, open **System Settings > Privacy & Security** and click **Open Anyway**. Preview releases aren't notarized by Apple yet.
+```sh
+curl -fsSL https://raw.githubusercontent.com/okradze/micslash/main/install.sh | sh
+```
+
+**Manual:** download `MicSlash.dmg` from [Releases](https://github.com/okradze/micslash/releases/latest), open it and drag MicSlash to Applications. macOS blocks the first launch, so open **System Settings > Privacy & Security** and click **Open Anyway**.
+
+MicSlash isn't notarized by Apple yet. Homebrew and the install script check the download's checksum, then clear its quarantine flag so it opens without the Gatekeeper prompt.
 
 ---
 
