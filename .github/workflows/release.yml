@@ -11,6 +11,7 @@ jobs:
   release:
     if: github.event.created && !github.event.deleted
     runs-on: macos-26
+    timeout-minutes: 45
     environment: release
     env:
       BUILD_NUMBER: ${{ github.run_number }}

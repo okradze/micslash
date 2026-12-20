@@ -4,7 +4,10 @@ import AppKit
 @MainActor
 enum CheckHUD {
     static func main() {
+        // Line buffering keeps progress in CI logs when a hung job is killed.
+        setvbuf(stdout, nil, _IOLBF, 0)
         _ = NSApplication.shared
+        print("Checking HUD")
         let area = NSRect(x: 100, y: 80, width: 1440, height: 880)
         let states: [MuteState] = [.live, .muted, .partial, .unavailable]
         var hud: HUD? = HUD()
@@ -58,6 +61,7 @@ enum CheckHUD {
         controller.start(muteOnStartup: false)
         defer { controller.stop() }
 
+        print("Checking Settings")
         let preferences = Preferences(store: UserDefaults(suiteName: "MicSlash.Test")!)
         var window: SettingsWindow? = autoreleasepool {
             SettingsWindow(preferences: preferences, hotkey: Hotkey(), microphone: controller)
@@ -107,6 +111,8 @@ enum CheckHUD {
 
     private static func checkWelcome(_ window: SettingsWindow?) {
         guard let window else { fatalError("Missing Settings") }
+
+        print("Checking Settings welcome")
 
         window.showWelcome(false)
         let plain = window.frame.height

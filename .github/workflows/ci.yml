@@ -15,14 +15,20 @@ jobs:
       matrix:
         os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: swift format lint --strict --recursive Sources Tests
       - run: MICSLASH_STRESS=1 ./scripts/test.sh
+        timeout-minutes: 10
       - run: ./scripts/check-hud.sh
+        timeout-minutes: 10
       - run: ./scripts/build.sh
+        timeout-minutes: 10
       - run: xcodebuild -project MicSlash.xcodeproj -target MicSlash -configuration Debug CODE_SIGNING_ALLOWED=NO build
+        timeout-minutes: 15
       - run: ./scripts/package.sh
+        timeout-minutes: 10
       - run: hdiutil verify dist/MicSlash.dmg
