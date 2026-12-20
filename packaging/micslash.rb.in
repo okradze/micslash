@@ -7,7 +7,7 @@ cask "micslash" do
   desc "Menu bar app to mute every microphone with one shortcut"
   homepage "https://github.com/@REPOSITORY@"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "MicSlash.app"
 
