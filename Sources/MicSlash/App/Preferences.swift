@@ -28,6 +28,11 @@ final class Preferences {
         set { store.set(newValue, forKey: "sound") }
     }
 
+    var hasLaunched: Bool {
+        get { store.bool(forKey: "hasLaunched") }
+        set { store.set(newValue, forKey: "hasLaunched") }
+    }
+
     var wasMuted: Bool {
         get { store.bool(forKey: "wasMuted") }
         set { store.set(newValue, forKey: "wasMuted") }

@@ -10,8 +10,8 @@ contents="$app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 cp Sources/MicSlash/Resources/AppIcon.icns "$contents/Resources/"
 cp Sources/MicSlash/Resources/Info.plist "$contents/"
-plutil -replace CFBundleShortVersionString -string "${VERSION:-0.1.4}" "$contents/Info.plist"
-plutil -replace CFBundleVersion -string "${BUILD_NUMBER:-5}" "$contents/Info.plist"
+plutil -replace CFBundleShortVersionString -string "${VERSION:-0.1.5}" "$contents/Info.plist"
+plutil -replace CFBundleVersion -string "${BUILD_NUMBER:-6}" "$contents/Info.plist"
 
 for arch in arm64 x86_64; do
     xcrun swiftc -O -whole-module-optimization -parse-as-library -swift-version 6 \

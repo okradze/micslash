@@ -38,7 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(wokeUp), name: NSWorkspace.didWakeNotification, object: nil)
 
-        if !registered { openSettings() }
+        // Menu bar apps show no window, so first launch points new users at the menu bar.
+        let firstLaunch = !preferences.hasLaunched
+        preferences.hasLaunched = true
+
+        if !registered || firstLaunch { openSettings(welcome: firstLaunch) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -91,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func openSettings() {
+    private func openSettings(welcome: Bool = false) {
         microphone.refresh()
 
         if settingsWindow == nil {
@@ -100,6 +104,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsWindow = window
         }
 
-        settingsWindow?.present()
+        settingsWindow?.present(welcome: welcome)
     }
 }

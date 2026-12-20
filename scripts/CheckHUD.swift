@@ -62,6 +62,8 @@ enum CheckHUD {
         var window: SettingsWindow? = autoreleasepool {
             SettingsWindow(preferences: preferences, hotkey: Hotkey(), microphone: controller)
         }
+        autoreleasepool { checkWelcome(window) }
+
         let released = { [weak window] in window == nil }
         var firstRow: ObjectIdentifier?
 
@@ -101,6 +103,21 @@ enum CheckHUD {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
         precondition(released())
         print("PASS offscreen Settings")
+    }
+
+    private static func checkWelcome(_ window: SettingsWindow?) {
+        guard let window else { fatalError("Missing Settings") }
+
+        window.showWelcome(false)
+        let plain = window.frame.height
+        precondition(!window.showsWelcome)
+
+        window.showWelcome(true)
+        precondition(window.showsWelcome && window.frame.height > plain)
+
+        window.showWelcome(false)
+        precondition(!window.showsWelcome && window.frame.height == plain)
+        print("PASS Settings welcome")
     }
 
     private static func footprint() -> UInt64 {

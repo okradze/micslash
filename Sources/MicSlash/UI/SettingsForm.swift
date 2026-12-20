@@ -86,7 +86,7 @@ class SettingsRow: NSView {
 
         detailLabel.font = .systemFont(ofSize: 11)
         detailLabel.textColor = .secondaryLabelColor
-        detailLabel.preferredMaxLayoutWidth = 300
+        detailLabel.preferredMaxLayoutWidth = 330
         self.detail = detail
 
         let text = NSStackView(views: [titleLabel, detailLabel])

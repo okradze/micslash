@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
+- On first launch, open Settings with a welcome note that MicSlash runs in the menu bar.
+- Size the Settings window to its content every time it opens.
 - Install with `curl -fsSL https://raw.githubusercontent.com/okradze/micslash/main/install.sh | sh`. The script checks the checksum and signature.
 - The Homebrew cask clears the quarantine flag so unnotarized builds open without a Gatekeeper prompt.
 

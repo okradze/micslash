@@ -9,12 +9,16 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
 
     private lazy var login = SettingsForm.toggle(false, target: self, action: #selector(toggleLogin))
     private let microphones = MicrophoneList()
+    private let hotkey: Hotkey
+    private let welcomeDetail = NSTextField(wrappingLabelWithString: "")
+    private lazy var welcome = makeWelcome()
 
     var onClose: (() -> Void)?
 
     init(preferences: Preferences, hotkey: Hotkey, microphone: MicrophoneController) {
         self.preferences = preferences
         shortcuts = ShortcutControls(preferences: preferences, hotkey: hotkey)
+        self.hotkey = hotkey
         self.microphone = microphone
 
         super.init(
@@ -30,9 +34,12 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
         center()
     }
 
-    func present() {
+    var showsWelcome: Bool { !welcome.isHidden }
+
+    func present(welcome: Bool = false) {
         shortcuts.reset()
         refreshInputs(force: true)
+        showWelcome(welcome)
 
         NSApp.activate(ignoringOtherApps: true)
         makeKeyAndOrderFront(nil)
@@ -89,8 +96,49 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
             preferences.excluded = microphone.excluded
         }
 
+        stack.insertArrangedSubview(welcome, at: 0)
+        welcome.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
+        welcome.isHidden = true
+
         microphones.onRebuild = { [weak self] in self?.fitContent() }
         microphones.update(microphone)
+    }
+
+    func showWelcome(_ show: Bool) {
+        if show {
+            let shortcut = hotkey.active?.title ?? "your shortcut"
+            welcomeDetail.stringValue =
+                "Press \(shortcut) to mute or unmute in any app, or click the microphone at the top of your screen."
+        }
+
+        welcome.isHidden = !show
+        fitContent()
+    }
+
+    private func makeWelcome() -> NSView {
+        let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 44).isActive = true
+
+        let title = NSTextField(labelWithString: "MicSlash is running in your menu bar")
+        title.font = .boldSystemFont(ofSize: 13)
+
+        welcomeDetail.font = .systemFont(ofSize: 12)
+        welcomeDetail.textColor = .secondaryLabelColor
+        welcomeDetail.preferredMaxLayoutWidth = 320
+
+        let text = NSStackView(views: [title, welcomeDetail])
+        text.orientation = .vertical
+        text.alignment = .leading
+        text.spacing = 3
+
+        let row = NSStackView(views: [icon, text])
+        row.alignment = .centerY
+        row.spacing = 12
+        row.edgeInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+
+        return SettingsGroup([row])
     }
 
     private func row(_ title: String, _ detail: String, _ on: Bool, _ action: Selector) -> SettingsRow {
