@@ -105,6 +105,13 @@ struct Palette {
     var slash: CGColor
     var solid = false
     var cutout = false
+    var hudOutline = false
+
+    private static func violet(_ top: UInt32, _ bottom: UInt32) -> Palette {
+        Palette(
+            tileTop: color(top), tileBottom: color(bottom), edge: color(0xFFFFFF, 0.22),
+            glyph: color(0xFFFFFF), slash: color(0xFFFFFF), hudOutline: true)
+    }
 
     private static func solidPalette(_ name: String) -> Palette {
         let silver = name == "silver"
@@ -120,6 +127,9 @@ struct Palette {
 
     static func named(_ name: String) -> Palette? {
         switch name {
+        case "iris": violet(0xA58AFF, 0x7651DE)
+        case "violet": violet(0x8581FF, 0x4431CC)
+        case "plum": violet(0x8849EA, 0x45108D)
         case "coral", "indigo", "silver":
             solidPalette(name)
         case "light":
@@ -262,7 +272,16 @@ func render(pixels: Int, palette: Palette) -> CGImage {
     context.translateBy(x: 512, y: 494)
     context.scaleBy(x: style.glyphScale, y: style.glyphScale)
     context.translateBy(x: -512, y: -494)
-    if palette.solid {
+    if palette.hudOutline {
+        let scale: CGFloat = pixels == 16 ? 9.8 : 8.5
+        let weight: CGFloat = pixels == 16 ? 6.4 : (pixels <= 32 ? 5.2 : 3.6)
+        context.translateBy(x: 512, y: 505)
+        context.scaleBy(x: scale, y: -scale)
+        context.translateBy(x: -36, y: -36)
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        MicrophoneGlyph.draw(in: context, muted: true, color: palette.glyph, weight: weight)
+        context.endTransparencyLayer()
+    } else if palette.solid {
         drawSolidGlyph(context, pixels: pixels, palette: palette)
     } else {
         drawGlyph(context, style.glyph, palette: palette)
@@ -273,7 +292,7 @@ func render(pixels: Int, palette: Palette) -> CGImage {
 let arguments = CommandLine.arguments
 guard arguments.count == 3, let palette = Palette.named(arguments[1]) else {
     FileHandle.standardError.write(
-        Data("Usage: AppIcon light|dark|red|coral|silver|indigo output-directory\n".utf8))
+        Data("Usage: AppIcon light|dark|red|coral|silver|indigo|iris|violet|plum output-directory\n".utf8))
     exit(2)
 }
 let output = URL(fileURLWithPath: arguments[2], isDirectory: true)

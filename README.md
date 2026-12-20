@@ -1,38 +1,67 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="100" alt="MicSlash icon">
+  <img src="docs/images/icon.png" width="128" height="128" alt="MicSlash">
 </p>
 
 <h1 align="center">MicSlash</h1>
 
-<p align="center">Mute your microphone from any app with one keyboard shortcut.</p>
-<p align="center">macOS 13+ · Apple silicon and Intel · Swift and AppKit · MIT</p>
+<p align="center">System-wide microphone mute for macOS.</p>
+<p align="center">macOS 13 or later · Apple silicon and Intel · <a href="LICENSE">MIT license</a></p>
 
-<p align="center">
-  <img src="docs/images/preview.png" width="780" alt="MicSlash status panels and settings with two example microphones">
-</p>
+MicSlash lives in your menu bar so you can mute a call without switching apps. Control your built-in microphone and USB headset together, or choose which inputs to manage.
 
-Press **Command + Shift + M** (⇧⌘M) to toggle your microphones. A red slash in the menu bar confirms mute. Click the icon to open the menu, or reopen MicSlash from Spotlight to get to Settings.
+## Installation
 
-- Customize the shortcut, on-screen feedback and sound.
-- Choose which inputs to control. Turn on startup mute or launch at login if you want them.
-- Keep audio local. MicSlash never records or uploads it.
+MicSlash is in local preview. There’s no public release yet. Preview builds are ad hoc signed and haven’t been notarized by Apple.
 
-MicSlash controls supported inputs across apps using Core Audio. It uses input gain when a suitable mute control is unavailable. Check Settings to see which inputs are managed and whether mute was confirmed. MicSlash skips Microsoft Teams Audio, the driver used for sharing computer sound.
+### From a disk image
 
-**An orange warning means a microphone may still be live.** MicSlash uses native mute or gain controls. Excluded or unsupported inputs can transmit audio. Unmute before quitting to leave your inputs live.
+If you have a copy of `MicSlash.dmg`, open it and drag **MicSlash** into **Applications**. Launch MicSlash from there and look for the microphone in the menu bar.
 
-## Install
+### From source
 
-For the local preview, open `MicSlash.dmg` and drag MicSlash to Applications. The development build is ad hoc signed and has no Apple notarization. There is no published release yet.
-
-## Build from source
-
-Open `MicSlash.xcodeproj` in Xcode or use Swift 6 on macOS.
+With Swift 6 and the macOS SDK installed, run these commands from the repository root.
 
 ```sh
-./scripts/test.sh
 ./scripts/build.sh
 open dist/MicSlash.app
 ```
 
-[Contributing](CONTRIBUTING.md) · [Testing](docs/testing.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
+The build produces a universal app for Apple silicon and Intel. You can also open `MicSlash.xcodeproj` in Xcode.
+
+## Using MicSlash
+
+Click the microphone in the menu bar and choose **Mute Microphone**. Choose it again to unmute.
+
+| Menu bar icon | What it means |
+| --- | --- |
+| Microphone | All managed microphones are live. |
+| Red slash | Every managed microphone confirmed mute. |
+| Orange warning | A microphone may still be live. Open the menu to see which input needs attention. |
+| Faded microphone | No managed input is available, or MicSlash couldn’t read the device list. |
+
+**Excluded microphones can still transmit audio.** If you connect a new microphone during a call, check its status before speaking. Quitting MicSlash leaves microphones in their current state.
+
+## Settings
+
+Open **Settings** from the menu bar or reopen MicSlash from Spotlight.
+
+- Choose which microphones to control and check their current status.
+- Set a global keyboard shortcut and test it without changing the microphone state.
+- Show a one-second status indicator, play a sound, or use both.
+- Enable **Launch at login** and **Mute on startup** to mute supported microphones when you sign in.
+
+## Device support and privacy
+
+MicSlash uses Core Audio to mute supported inputs. If a microphone has no mute switch, MicSlash can lower its input gain to zero and restore the saved level when you unmute. It reads the device state after each change to verify the result.
+
+MicSlash skips Microsoft Teams Audio, the virtual device used to share computer sound. Other virtual and aggregate inputs are optional unless they’re the default input.
+
+MicSlash runs locally. It never records or uploads audio. Read the [privacy notes](PRIVACY.md) for details.
+
+## Development
+
+MicSlash is built with Swift 6, AppKit, and Core Audio. It has no third-party dependencies.
+
+Run `./scripts/test.sh` to check microphone control and shortcut handling with simulated inputs. See the [testing guide](docs/testing.md) for stress tests and UI checks.
+
+[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)

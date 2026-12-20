@@ -23,38 +23,7 @@ enum StatusIcon {
     private nonisolated static func drawHUDMicrophone(muted: Bool) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
 
-        context.saveGState()
-        defer { context.restoreGState() }
-
-        context.setLineCap(.round)
-        context.setLineWidth(3.6)
-        context.setStrokeColor(NSColor.black.cgColor)
-
-        context.addPath(
-            CGPath(
-                roundedRect: CGRect(x: 25, y: 29, width: 22, height: 40),
-                cornerWidth: 11, cornerHeight: 11, transform: nil))
-
-        context.move(to: CGPoint(x: 14, y: 40))
-        context.addArc(
-            center: CGPoint(x: 36, y: 40), radius: 22,
-            startAngle: .pi, endAngle: 2 * .pi, clockwise: false)
-        context.move(to: CGPoint(x: 36, y: 18))
-        context.addLine(to: CGPoint(x: 36, y: 3))
-        context.move(to: CGPoint(x: 25, y: 3))
-        context.addLine(to: CGPoint(x: 47, y: 3))
-        context.strokePath()
-
-        guard muted else { return }
-
-        let slash = [CGPoint(x: 12, y: 63), CGPoint(x: 60, y: 15)]
-        context.setBlendMode(.clear)
-        context.setLineWidth(10)
-        context.strokeLineSegments(between: slash)
-
-        context.setBlendMode(.normal)
-        context.setLineWidth(3.6)
-        context.strokeLineSegments(between: slash)
+        MicrophoneGlyph.draw(in: context, muted: muted, color: NSColor.black.cgColor)
     }
 
     static func menuBar(_ state: MuteState) -> NSImage {
@@ -87,58 +56,25 @@ private struct IconArtist {
         context.beginTransparencyLayer(auxiliaryInfo: nil)
         defer { context.endTransparencyLayer() }
 
-        switch state {
-        case .live:
-            drawMicrophone(color: .black)
-        case .muted:
-            drawMicrophone(color: .labelColor)
-            drawSlash(in: context)
-        case .partial:
-            drawMicrophone(color: .labelColor, offset: -2 * unit)
+        let color: NSColor = state == .live || state == .unavailable ? .black : .labelColor
+        let offset = state == .partial ? -2 * unit : 0
+        let scale = rect.width / 72
+
+        context.saveGState()
+        context.translateBy(x: rect.midX + offset, y: rect.midY)
+        context.scaleBy(x: scale, y: scale)
+        context.translateBy(x: -36, y: -36)
+        MicrophoneGlyph.draw(
+            in: context, muted: state == .muted, color: color.cgColor, weight: 5.6,
+            slashColor: state == .muted ? NSColor.systemRed.cgColor : nil)
+        context.restoreGState()
+
+        if state == .partial {
             drawBadge(in: context)
-        case .unavailable:
-            drawMicrophone(color: .black)
+        } else if state == .unavailable {
             NSColor.black.withAlphaComponent(0.6).set()
             rect.fill(using: .destinationIn)
         }
-    }
-
-    private func drawMicrophone(color: NSColor, offset: CGFloat = 0) {
-        let configuration = NSImage.SymbolConfiguration(pointSize: 15 * unit, weight: .regular)
-        guard
-            let symbol = NSImage(systemSymbolName: "mic", accessibilityDescription: nil)?
-                .withSymbolConfiguration(configuration)
-        else { return }
-
-        let size = symbol.size
-        let frame = NSRect(
-            x: rect.midX - size.width / 2 + offset, y: rect.midY - size.height / 2,
-            width: size.width, height: size.height
-        )
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-
-        context.beginTransparencyLayer(auxiliaryInfo: nil)
-        symbol.draw(in: frame)
-        color.set()
-        frame.fill(using: .sourceIn)
-        context.endTransparencyLayer()
-    }
-
-    private func drawSlash(in context: CGContext) {
-        let inset = 2 * unit
-        let slash = NSBezierPath()
-        slash.move(to: NSPoint(x: rect.minX + inset, y: rect.midY + 7 * unit))
-        slash.line(to: NSPoint(x: rect.maxX - inset, y: rect.midY - 7 * unit))
-        slash.lineCapStyle = .round
-
-        context.setBlendMode(.clear)
-        slash.lineWidth = 3.8 * unit
-        slash.stroke()
-
-        context.setBlendMode(.normal)
-        NSColor.systemRed.setStroke()
-        slash.lineWidth = 1.6 * unit
-        slash.stroke()
     }
 
     private func drawBadge(in context: CGContext) {
