@@ -1,0 +1,95 @@
+name: Draft release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.created && !github.event.deleted
+    runs-on: macos-26
+    environment: release
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - name: Check version tag
+        run: |
+          if [[ ! $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a tag such as v0.1.0" >&2
+            exit 1
+          fi
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: swift format lint --strict --recursive Sources Tests
+      - run: ./scripts/test.sh
+      - run: ./scripts/build.sh
+      - name: Check bundle
+        run: |
+          plist=dist/MicSlash.app/Contents/Info.plist
+          [[ $(plutil -extract CFBundleIdentifier raw "$plist") == com.okradze.micslash ]]
+          [[ $(plutil -extract CFBundleShortVersionString raw "$plist") == "$VERSION" ]]
+          [[ $(plutil -extract CFBundleVersion raw "$plist") == "$BUILD_NUMBER" ]]
+          executable=$(plutil -extract CFBundleExecutable raw "$plist")
+          lipo "dist/MicSlash.app/Contents/MacOS/$executable" -verify_arch arm64 x86_64
+
+      - name: Package release
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          SIGNING_IDENTITY: ${{ secrets.SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          notarize="$APPLE_ID$APPLE_TEAM_ID$APPLE_APP_SPECIFIC_PASSWORD"
+          if [[ -z "$CERTIFICATE_BASE64$CERTIFICATE_PASSWORD$SIGNING_IDENTITY$notarize" ]]; then
+            ./scripts/package.sh
+            echo "SIGNING=Ad hoc build for testing. Not notarized." >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          : "${CERTIFICATE_BASE64:?}" "${CERTIFICATE_PASSWORD:?}" "${SIGNING_IDENTITY:?}"
+          [[ $SIGNING_IDENTITY == "Developer ID Application: "* ]]
+          mode=--sign
+          status="Developer ID signed. Not notarized."
+          if [[ -n $notarize ]]; then
+            : "${APPLE_ID:?}" "${APPLE_TEAM_ID:?}" "${APPLE_APP_SPECIFIC_PASSWORD:?}"
+            mode=--notarize
+            status="Developer ID signed and notarized."
+          fi
+
+          export SIGNING_KEYCHAIN="$RUNNER_TEMP/micslash.keychain-db"
+          cert=$(mktemp "$RUNNER_TEMP/micslash.p12.XXXXXX")
+          password=$(openssl rand -hex 32)
+          trap 'rm -f "$cert"; security delete-keychain "$SIGNING_KEYCHAIN"' EXIT
+          printf '%s' "$CERTIFICATE_BASE64" | base64 -D > "$cert"
+          security create-keychain -p "$password" "$SIGNING_KEYCHAIN"
+          security set-keychain-settings -lut 7200 "$SIGNING_KEYCHAIN"
+          security unlock-keychain -p "$password" "$SIGNING_KEYCHAIN"
+          security import "$cert" -f pkcs12 -k "$SIGNING_KEYCHAIN" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$SIGNING_KEYCHAIN"
+          rm -f "$cert"
+          unset CERTIFICATE_BASE64 CERTIFICATE_PASSWORD password
+          ./scripts/package.sh "$mode"
+          echo "SIGNING=$status" >> "$GITHUB_ENV"
+
+      - name: Verify checksums
+        working-directory: dist
+        run: shasum -a 256 -c SHA256SUMS
+
+      - name: Generate Homebrew cask
+        run: ./scripts/cask.sh "$GITHUB_REPOSITORY"
+
+      - name: Create draft with release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+            --title "MicSlash $VERSION" --notes "macOS 13+ on Apple silicon and Intel. $SIGNING" \
+            dist/MicSlash.dmg dist/MicSlash.zip dist/SHA256SUMS dist/micslash.rb

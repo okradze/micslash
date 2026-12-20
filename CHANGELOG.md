@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.1.3 (local preview)
+
+- Use **Command + Shift + M** (⇧⌘M) on first launch and after Reset. Keep saved shortcuts.
+- Handle shortcut presses in Settings and the open status menu. Renew the global shortcut after wake.
+- Test shortcuts without changing microphone state.
+- Skip the Teams computer audio driver, including previously selected copies.
+- Show a larger, static outline microphone for one second in a translucent square centered 20% above the bottom of the display.
+- Use outline icons for the app and menu bar and support more input devices.
+
+## 0.1.1 (local preview)
+
+- Keep a secondary Teams computer-audio input from blocking microphone toggles.
+- Name the live or unverified input when showing a warning.
+- Toggle on key press. Ignore repeats until release.
+- Dismiss the status panel on time even if an audio notification arrives.
+
+## 0.1.0 (unreleased)
+
+Planned for the first release on macOS 13 and later.
+
+- Toggle native mute on supported inputs and exclude individual microphones.
+- Customize the microphone shortcut.
+- See the mute state in an on-screen indicator.
+- Choose whether to mute on startup and whether to launch at login.

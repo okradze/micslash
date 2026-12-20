@@ -1,0 +1,57 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		000000000000000000000002 = {isa = PBXBuildFile; fileRef = 000000000000000000000001; };
+		000000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hotkey.swift; sourceTree = "<group>"; };
+		000000000000000000000004 = {isa = PBXBuildFile; fileRef = 000000000000000000000003; };
+		000000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		000000000000000000000006 = {isa = PBXBuildFile; fileRef = 000000000000000000000005; };
+		000000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controller.swift; sourceTree = "<group>"; };
+		000000000000000000000008 = {isa = PBXBuildFile; fileRef = 000000000000000000000007; };
+		000000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAudioBackend.swift; sourceTree = "<group>"; };
+		00000000000000000000000A = {isa = PBXBuildFile; fileRef = 000000000000000000000009; };
+		00000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		00000000000000000000000C = {isa = PBXBuildFile; fileRef = 00000000000000000000000B; };
+		00000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUD.swift; sourceTree = "<group>"; };
+		00000000000000000000000E = {isa = PBXBuildFile; fileRef = 00000000000000000000000D; };
+		00000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
+		000000000000000000000010 = {isa = PBXBuildFile; fileRef = 00000000000000000000000F; };
+		000000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMenu.swift; sourceTree = "<group>"; };
+		000000000000000000000012 = {isa = PBXBuildFile; fileRef = 000000000000000000000011; };
+		0000000000000000000000A0 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusIcon.swift; sourceTree = "<group>"; };
+		0000000000000000000000A1 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A0; };
+		0000000000000000000000B0 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneList.swift; sourceTree = "<group>"; };
+		0000000000000000000000B1 = {isa = PBXBuildFile; fileRef = 0000000000000000000000B0; };
+		0000000000000000000000B2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutControls.swift; sourceTree = "<group>"; };
+		0000000000000000000000B3 = {isa = PBXBuildFile; fileRef = 0000000000000000000000B2; };
+		0000000000000000000000B4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAudioProperty.swift; sourceTree = "<group>"; };
+		0000000000000000000000B5 = {isa = PBXBuildFile; fileRef = 0000000000000000000000B4; };
+		000000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		000000000000000000000014 = {isa = PBXBuildFile; fileRef = 000000000000000000000013; };
+		000000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000016 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MicSlash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000017 = {isa = PBXGroup; children = (000000000000000000000007, 000000000000000000000009, 00000000000000000000000B, 0000000000000000000000B4, ); path = Audio; sourceTree = "<group>"; };
+		000000000000000000000018 = {isa = PBXGroup; children = (000000000000000000000001, 000000000000000000000003, 000000000000000000000005, ); path = App; sourceTree = "<group>"; };
+		000000000000000000000019 = {isa = PBXGroup; children = (00000000000000000000000D, 00000000000000000000000F, 000000000000000000000011, 0000000000000000000000A0, 0000000000000000000000B0, 0000000000000000000000B2, ); path = UI; sourceTree = "<group>"; };
+		00000000000000000000001A = {isa = PBXGroup; children = (000000000000000000000013, 000000000000000000000015, ); path = Resources; sourceTree = "<group>"; };
+		00000000000000000000001B = {isa = PBXGroup; children = (000000000000000000000018, 000000000000000000000017, 000000000000000000000019, 00000000000000000000001A, ); path = Sources/MicSlash; sourceTree = "<group>"; };
+		00000000000000000000001C = {isa = PBXGroup; children = (000000000000000000000016, ); name = Products; sourceTree = "<group>"; };
+		00000000000000000000001D = {isa = PBXGroup; children = (00000000000000000000001B, 00000000000000000000001C, ); sourceTree = "<group>"; };
+		00000000000000000000001E = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (0000000000000000000000B5, 0000000000000000000000B3, 0000000000000000000000B1, 000000000000000000000002, 000000000000000000000004, 000000000000000000000006, 000000000000000000000008, 00000000000000000000000A, 00000000000000000000000C, 00000000000000000000000E, 000000000000000000000010, 000000000000000000000012, 0000000000000000000000A1, ); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000001F = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000014, ); runOnlyForDeploymentPostprocessing = 0; };
+		000000000000000000000020 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		000000000000000000000021 = {isa = XCBuildConfiguration; name = Debug; buildSettings = { MACOSX_DEPLOYMENT_TARGET = 13.0; SDKROOT = macosx; SWIFT_VERSION = 6.0; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; }; };
+		000000000000000000000022 = {isa = XCBuildConfiguration; name = Release; buildSettings = { MACOSX_DEPLOYMENT_TARGET = 13.0; SDKROOT = macosx; SWIFT_VERSION = 6.0; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_COMPILATION_MODE = whole; ONLY_ACTIVE_ARCH = NO; }; };
+		000000000000000000000023 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000021, 000000000000000000000022, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000024 = {isa = XCBuildConfiguration; name = Debug; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = com.okradze.micslash; PRODUCT_NAME = MicSlash; INFOPLIST_FILE = Sources/MicSlash/Resources/Info.plist; CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "-"; ENABLE_HARDENED_RUNTIME = YES;  }; };
+		000000000000000000000025 = {isa = XCBuildConfiguration; name = Release; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = com.okradze.micslash; PRODUCT_NAME = MicSlash; INFOPLIST_FILE = Sources/MicSlash/Resources/Info.plist; CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "-"; ENABLE_HARDENED_RUNTIME = YES;  }; };
+		000000000000000000000026 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000024, 000000000000000000000025, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000027 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000026; buildPhases = (00000000000000000000001E, 000000000000000000000020, 00000000000000000000001F, ); buildRules = (); dependencies = (); name = MicSlash; productName = MicSlash; productReference = 000000000000000000000016; productType = "com.apple.product-type.application"; };
+		000000000000000000000028 = {isa = PBXProject; buildConfigurationList = 000000000000000000000023; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = 00000000000000000000001D; productRefGroup = 00000000000000000000001C; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000027, ); };
+	};
+	rootObject = 000000000000000000000028;
+}

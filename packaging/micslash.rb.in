@@ -1,0 +1,13 @@
+cask "micslash" do
+  version "@VERSION@"
+  sha256 "@DMG_SHA256@"
+
+  url "https://github.com/@REPOSITORY@/releases/download/v#{version}/MicSlash.dmg"
+  name "MicSlash"
+  desc "Mute supported microphones with a keyboard shortcut"
+  homepage "https://github.com/@REPOSITORY@"
+
+  depends_on macos: ">= :ventura"
+
+  app "MicSlash.app"
+end
