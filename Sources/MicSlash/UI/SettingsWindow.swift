@@ -11,7 +11,8 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
     private let microphones = MicrophoneList()
     private let hotkey: Hotkey
     private let welcomeDetail = NSTextField(wrappingLabelWithString: "")
-    private lazy var welcome = makeWelcome()
+    private let stack = NSStackView()
+    private var welcome: NSView?
 
     var onClose: (() -> Void)?
 
@@ -34,7 +35,7 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
         center()
     }
 
-    var showsWelcome: Bool { !welcome.isHidden }
+    var showsWelcome: Bool { welcome?.isHidden == false }
 
     func present(welcome: Bool = false) {
         shortcuts.reset()
@@ -46,7 +47,6 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
     }
 
     private func configure() {
-        let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 18
@@ -96,10 +96,6 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
             preferences.excluded = microphone.excluded
         }
 
-        stack.insertArrangedSubview(welcome, at: 0)
-        welcome.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
-        welcome.isHidden = true
-
         microphones.onRebuild = { [weak self] in self?.fitContent() }
         microphones.update(microphone)
     }
@@ -111,13 +107,23 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
                 "Press \(shortcut) to mute or unmute in any app, or click the microphone at the top of your screen."
         }
 
-        welcome.isHidden = !show
+        if show && welcome == nil {
+            let banner = makeWelcome()
+            stack.insertArrangedSubview(banner, at: 0)
+            banner.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
+            welcome = banner
+        }
+
+        welcome?.isHidden = !show
         fitContent()
     }
 
     private func makeWelcome() -> NSView {
-        let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
+        // Read the bundled icon directly. Asking the system for one can hang without a GPU.
+        let icon = NSImageView(
+            image: Bundle.main.image(forResource: "AppIcon") ?? StatusIcon.hud(.live) ?? NSImage())
         icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.contentTintColor = .controlAccentColor
         icon.widthAnchor.constraint(equalToConstant: 44).isActive = true
         icon.heightAnchor.constraint(equalToConstant: 44).isActive = true
 
