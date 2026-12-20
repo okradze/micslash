@@ -4,10 +4,14 @@ cask "micslash" do
 
   url "https://github.com/@REPOSITORY@/releases/download/v#{version}/MicSlash.dmg"
   name "MicSlash"
-  desc "Mute supported microphones with a keyboard shortcut"
+  desc "Menu bar app to mute every microphone with one shortcut"
   homepage "https://github.com/@REPOSITORY@"
 
   depends_on macos: ">= :ventura"
 
   app "MicSlash.app"
+
+  uninstall quit: "com.okradze.micslash"
+
+  zap trash: "~/Library/Preferences/com.okradze.micslash.plist"
 end

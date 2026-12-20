@@ -1,0 +1,35 @@
+name: Update Homebrew tap
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  tap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy the cask to okradze/homebrew-tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ -z $TAP_TOKEN ]]; then
+            echo "::warning::Add a HOMEBREW_TAP_TOKEN secret to update the tap automatically."
+            exit 0
+          fi
+
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern micslash.rb --dir "$RUNNER_TEMP"
+          git clone --depth 1 "https://x-access-token:$TAP_TOKEN@github.com/okradze/homebrew-tap.git" tap
+          cp "$RUNNER_TEMP/micslash.rb" tap/Casks/micslash.rb
+
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/micslash.rb
+          git diff --cached --quiet && exit 0
+          git commit -m "micslash ${TAG#v}"
+          git push

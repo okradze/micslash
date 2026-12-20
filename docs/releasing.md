@@ -48,6 +48,10 @@ generates checksums for the final files.
 
 ## Homebrew cask
 
-Each release draft includes a generated `micslash.rb` file. For a published, notarized release, review its source, version and checksum. Put it in `Casks/micslash.rb` in the tap repository. The release workflow has no cross-repository write access.
+Users install with `brew install --cask okradze/tap/micslash` from [okradze/homebrew-tap](https://github.com/okradze/homebrew-tap).
 
-To generate the cask locally after packaging, run `./scripts/cask.sh owner/repository` with the actual GitHub path.
+Each release draft includes a generated `micslash.rb`. It adds a Gatekeeper caveat unless the release is notarized. When you publish the release, the Update Homebrew tap workflow copies that file to `Casks/micslash.rb` in the tap.
+
+The workflow needs a `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with Contents read and write access to `okradze/homebrew-tap` only. Without it, the workflow skips the update with a warning, and you copy the file by hand.
+
+To generate the cask locally after packaging, run `./scripts/cask.sh owner/repository`, adding `--notarized` for a notarized build.

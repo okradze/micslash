@@ -6,6 +6,7 @@
 - Redesign Settings as one window with grouped switches and a Feedback section.
 - Remember whether you were muted and mute again on the next launch. Remove **Mute on startup**.
 - Draw the menu bar microphone 5% smaller.
+- Install with Homebrew: `brew install --cask okradze/tap/micslash`. Replace the agent setup guide with simpler README steps.
 
 ## 0.1.3 (local preview)
 

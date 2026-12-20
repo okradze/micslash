@@ -84,7 +84,10 @@ jobs:
         run: shasum -a 256 -c SHA256SUMS
 
       - name: Generate Homebrew cask
-        run: ./scripts/cask.sh "$GITHUB_REPOSITORY"
+        run: |
+          flag=""
+          if [[ $SIGNING == *"and notarized."* ]]; then flag=--notarized; fi
+          ./scripts/cask.sh "$GITHUB_REPOSITORY" $flag
 
       - name: Create draft with release notes
         env:
